@@ -250,7 +250,13 @@ class ToolCallingAgent:
         if status not in allowed_statuses:
             status = "perlu_verifikasi"
 
-        limitations = list(raw.get("keterbatasan", []))
+        raw_limitations = raw.get("keterbatasan", [])
+        if isinstance(raw_limitations, list):
+            limitations = [str(item) for item in raw_limitations]
+        elif raw_limitations:
+            limitations = [str(raw_limitations)]
+        else:
+            limitations = []
         if retrieved_hits and not cited_ids:
             status = "perlu_verifikasi"
             limitations.append(
@@ -275,10 +281,10 @@ class ToolCallingAgent:
             status=status,
             ringkasan=summary,
             hasil_perhitungan=calculation_output,
-            temuan_dokumen=raw.get("temuan_dokumen", []),
+            temuan_dokumen=[str(item) for item in raw.get("temuan_dokumen", [])] if isinstance(raw.get("temuan_dokumen", []), list) else [str(raw.get("temuan_dokumen"))],
             sumber=sources,
-            kemungkinan_penyebab=raw.get("kemungkinan_penyebab", []),
-            pemeriksaan_lanjutan=raw.get("pemeriksaan_lanjutan", []),
+            kemungkinan_penyebab=[str(item) for item in raw.get("kemungkinan_penyebab", [])] if isinstance(raw.get("kemungkinan_penyebab", []), list) else [str(raw.get("kemungkinan_penyebab"))],
+            pemeriksaan_lanjutan=[str(item) for item in raw.get("pemeriksaan_lanjutan", [])] if isinstance(raw.get("pemeriksaan_lanjutan", []), list) else [str(raw.get("pemeriksaan_lanjutan"))],
             keterbatasan=limitations,
             agent_mode="tool_calling",
             tool_calls=list(dict.fromkeys(tool_history)),
@@ -410,5 +416,10 @@ class ToolCallingAgent:
                     fallback.hasil_perhitungan = next(iter(calculations.values()))
                 else:
                     fallback.hasil_perhitungan = {"rincian_perhitungan": calculations}
-            fallback.tool_calls = list(dict.fromkeys(tool_history))
+            if tool_history:
+                fallback.agent_mode = "tool_calling_partial"
+                fallback.tool_calls = list(dict.fromkeys(tool_history))
+                fallback.keterbatasan.append(
+                    "Sebagian tool telah dijalankan, tetapi jawaban akhir Agent gagal diselesaikan."
+                )
             return fallback

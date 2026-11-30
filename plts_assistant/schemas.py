@@ -12,7 +12,7 @@ AnswerStatus = Literal[
     "perlu_verifikasi",
 ]
 
-AgentMode = Literal["tool_calling", "retrieval_only", "legacy_rag"]
+AgentMode = Literal["tool_calling", "tool_calling_partial", "retrieval_only", "legacy_rag"]
 
 
 class SourceReference(BaseModel):

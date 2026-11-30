@@ -30,7 +30,7 @@ Proyek ini merupakan prototipe aplikasi berbasis Python dan Streamlit untuk memb
 │   ├── retrieval.py
 │   └── schemas.py
 ├── knowledge_base/       # 8 catatan sumber awal
-├── tests/                # pengujian unit dan 10 pertanyaan evaluasi
+├── tests/                # unit test, skenario Agent, evaluasi 10/20 pertanyaan
 ├── scripts/              # skrip evaluasi retrieval
 ├── docs/                 # rancangan, batasan, dan catatan progres
 ├── outputs/              # keluaran evaluasi yang dihasilkan saat skrip dijalankan
@@ -109,6 +109,14 @@ python scripts/run_retrieval_evaluation.py
 
 Hasil CSV dan JSON akan ditulis ke `outputs/`. Skrip ini mengukur apakah sumber target muncul pada hasil retrieval. Untuk pertanyaan negatif, kemunculan sumber apa pun perlu ditinjau manual sebagai kandidat false positive. **Evaluasi retrieval tidak membuktikan kebenaran jawaban generatif atau diagnosis lapangan.**
 
+## Menjalankan evaluasi retrieval 20 pertanyaan
+
+```bash
+python scripts/run_evaluasi_minggu_09.py
+```
+
+Evaluasi 20 pertanyaan menghasilkan CSV dan JSON di `outputs/`. Skrip ini juga dijalankan oleh GitHub Actions. Hasil mengukur ketercakupan dokumen target dan pemeriksaan pertanyaan negatif, bukan akurasi jawaban generatif.
+
 ## Tool-Calling Agent
 
 Modul `plts_assistant/agent.py` menambahkan Agent dengan empat tools:
@@ -131,7 +139,8 @@ Metode yang aktif tetap TF-IDF dengan cosine similarity, top-k 4 dan threshold 0
 - Evaluasi 10 pertanyaan awal: `scripts/run_retrieval_evaluation.py`.
 - Evaluasi 20 pertanyaan lanjutan: `scripts/run_evaluasi_minggu_09.py`.
 - Skenario tool-calling Agent: `tests/test_agent_scenarios.json`.
-- Unit test Agent: `tests/test_agent.py`.
+- Unit test Agent: `tests/test_agent.py` (termasuk simulasi tool-calling end-to-end tanpa API sungguhan).
+- Daftar status dan sisa pekerjaan: `docs/STATUS_PENGEMBANGAN_80_PERSEN.md`.
 
 Jalankan evaluasi 20 pertanyaan dengan:
 

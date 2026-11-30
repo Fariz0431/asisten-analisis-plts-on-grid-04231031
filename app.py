@@ -11,7 +11,6 @@ from plts_assistant.calculator import (
 )
 from plts_assistant.agent import ToolCallingAgent
 from plts_assistant.config import settings
-from plts_assistant.documents import load_documents
 from plts_assistant.pipeline import AssistantEngine
 
 st.set_page_config(
@@ -31,42 +30,9 @@ def get_agent() -> ToolCallingAgent:
     return ToolCallingAgent(get_engine())
 
 
-def render_calculation() -> dict | None:
-    method = st.selectbox(
-        "Jenis perhitungan tambahan",
-        ["Tidak ada", "Performance Ratio (PR)", "Capacity Utilization Factor (CUF)", "Selisih energi"],
-        help="Perhitungan dilakukan oleh fungsi Python. Pastikan satuan dan periode input konsisten.",
-    )
-    if method == "Tidak ada":
-        return None
-
-    try:
-        if method == "Performance Ratio (PR)":
-            col1, col2, col3 = st.columns(3)
-            energy = col1.number_input("E_Grid (kWh)", min_value=0.0, value=1000.0, step=10.0)
-            irradiation = col2.number_input("GlobInc (kWh/m²)", min_value=0.000001, value=150.0, step=1.0)
-            capacity = col3.number_input("Pnom PV (kWp)", min_value=0.000001, value=100.0, step=1.0)
-            return calculate_performance_ratio(energy, irradiation, capacity)
-
-        if method == "Capacity Utilization Factor (CUF)":
-            col1, col2, col3 = st.columns(3)
-            energy = col1.number_input("Energi aktual (kWh)", min_value=0.0, value=1000.0, step=10.0)
-            capacity = col2.number_input("Kapasitas terpasang (kW)", min_value=0.000001, value=100.0, step=1.0)
-            hours = col3.number_input("Durasi periode (jam)", min_value=0.000001, value=720.0, step=1.0)
-            return calculate_cuf(energy, capacity, hours)
-
-        col1, col2 = st.columns(2)
-        actual = col1.number_input("Energi aktual (kWh)", min_value=0.0, value=900.0, step=10.0)
-        reference = col2.number_input("Energi referensi (kWh)", min_value=0.0, value=1000.0, step=10.0)
-        return calculate_energy_difference(actual, reference)
-    except ValueError as exc:
-        st.error(str(exc))
-        return None
-
-
 def main() -> None:
     st.title("☀️ Asisten Analisis Kinerja dan Gangguan PLTS On-Grid")
-    st.caption("Prototipe analisis awal berbasis dokumen, retrieval TF-IDF, kalkulator Python, dan LLM opsional.")
+    st.caption("Prototipe analisis awal PLTS dengan Tool-Calling Agent, retrieval TF-IDF, dan kalkulator Python.")
 
     with st.sidebar:
         st.header("Pengaturan retrieval")
@@ -130,10 +96,13 @@ def main() -> None:
                 "perlu_verifikasi": "Perlu verifikasi",
             }
             st.markdown(f"**Status:** `{status}` — {labels.get(status, status)}")
-            if result.get("agent_mode") == "tool_calling":
+            agent_mode = result.get("agent_mode", "retrieval_only")
+            if agent_mode == "tool_calling":
                 st.success("Tool-calling Agent aktif.")
+            elif agent_mode == "tool_calling_partial":
+                st.warning("Agent menjalankan sebagian tool, tetapi jawaban akhir gagal diselesaikan.")
             else:
-                st.warning("Mode retrieval-only: pemanggilan tool otomatis belum aktif.")
+                st.info("Mode retrieval-only: LLM/tool calling belum aktif.")
             if result.get("tool_calls"):
                 st.caption("Tool yang dipanggil: " + ", ".join(result["tool_calls"]))
             st.markdown("### Ringkasan")
