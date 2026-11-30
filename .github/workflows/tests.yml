@@ -21,7 +21,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}}
+          python-version: ${{ matrix.python-version }
           cache: pip
 
       - name: Install dependencies
@@ -42,7 +42,7 @@ jobs:
       - name: Upload retrieval evaluation
         uses: actions/upload-artifact@v4
         with:
-          name: retrieval-evaluation-python-${{ matrix.python-version }}}
+          name: retrieval-evaluation-python-${{ matrix.python-version }
           path: |
             outputs/retrieval_evaluation_minggu_09.csv
             outputs/retrieval_evaluation_minggu_09.json
