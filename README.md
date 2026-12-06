@@ -41,6 +41,12 @@ Proyek ini merupakan prototipe aplikasi berbasis Python dan Streamlit untuk memb
 └── requirements.txt
 ```
 
+## Panduan langkah demi langkah untuk demo
+
+Petunjuk lengkap untuk memperbarui repository, menyiapkan VS Code/Python, mengatur .env, menguji provider, menjalankan aplikasi, serta melaksanakan skenario demo tersedia pada:
+
+- [Langkah Persiapan dan Demonstrasi Project](docs/LANGKAH_PERSIAPAN_DAN_DEMO.md)
+
 ## Persyaratan
 
 - Python 3.10 atau lebih baru.
@@ -124,12 +130,12 @@ Evaluasi 20 pertanyaan menghasilkan CSV dan JSON di `outputs/`. Skrip ini juga d
 
 Modul `plts_assistant/agent.py` menambahkan Agent dengan empat tools:
 
-- `search_knowledge_base`: pencarian dokumen menggunakan retrieval TF-IDF saat ini.
+- `search_knowledge_base`: pencarian dokumen menggunakan metode retrieval aktif (Hybrid atau TF-IDF baseline).
 - `calculate_performance_ratio`: kalkulasi PR dengan fungsi Python.
 - `calculate_cuf`: kalkulasi CUF dengan fungsi Python.
 - `calculate_energy_difference`: kalkulasi selisih energi dengan fungsi Python.
 
-Agent meminta LLM memilih tool. Fungsi kalkulator tetap deterministik dan tidak menyerahkan perhitungan numerik kepada model. Pada pertanyaan gabungan, model dapat memanggil retrieval dan kalkulator. Tool calling memerlukan provider/model yang mendukung function calling; kompatibilitas harus diuji. Tanpa konfigurasi LLM, sistem secara eksplisit berada pada mode retrieval-only dan perhitungan dilakukan melalui tab Kalkulator PLTS.
+Agent meminta LLM memilih tool. Fungsi kalkulator tetap deterministik dan tidak menyerahkan perhitungan numerik kepada model. Pada pertanyaan gabungan, model dapat memanggil retrieval dan kalkulator. Tool calling memerlukan provider/model yang mendukung function calling; kompatibilitas harus diuji. Tanpa konfigurasi LLM, sistem secara eksplisit berada pada mode retrieval-only dan perhitungan dilakukan melalui tab Kalkulator PLTS. Ikuti `docs/LANGKAH_PERSIAPAN_DAN_DEMO.md` untuk urutan setup dan pengujian provider.
 
 Keluaran menyertakan `agent_mode` dan `tool_calls` agar mode kerja dan tool yang dipanggil dapat diperiksa.
 
