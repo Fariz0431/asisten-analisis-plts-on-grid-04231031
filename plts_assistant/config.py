@@ -1,5 +1,4 @@
 """Pembacaan konfigurasi aplikasi dari environment variable."""
-
 from __future__ import annotations
 
 import os
@@ -44,6 +43,7 @@ class Settings:
     knowledge_base_dir: Path = PROJECT_ROOT / "knowledge_base"
     top_k: int = _as_int("RETRIEVAL_TOP_K", 4, 1)
     retrieval_threshold: float = _as_float("RETRIEVAL_THRESHOLD", 0.12, 0.0)
+    retrieval_method: str = os.getenv("RETRIEVAL_METHOD", "hybrid").strip().lower()
     chunk_size: int = _as_int("CHUNK_SIZE", 1100, 100)
     chunk_overlap: int = _as_int("CHUNK_OVERLAP", 160, 0)
     llm_api_key: str = os.getenv("LLM_API_KEY", "").strip()
@@ -56,6 +56,8 @@ class Settings:
             raise ValueError("RETRIEVAL_THRESHOLD harus berada pada rentang 0 sampai 1.")
         if self.chunk_overlap >= self.chunk_size:
             raise ValueError("CHUNK_OVERLAP harus lebih kecil daripada CHUNK_SIZE.")
+        if self.retrieval_method not in {"tfidf", "hybrid"}:
+            raise ValueError("RETRIEVAL_METHOD hanya boleh bernilai 'tfidf' atau 'hybrid'.")
 
     @property
     def llm_enabled(self) -> bool:

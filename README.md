@@ -1,12 +1,13 @@
 # Asisten Analisis Kinerja dan Gangguan PLTS On-Grid
 
-Proyek ini merupakan prototipe aplikasi berbasis Python dan Streamlit untuk membantu analisis awal kinerja PLTS On-Grid. Sistem menggabungkan retrieval dokumen TF-IDF, kalkulator deterministik untuk PR/CUF/selisih energi, serta Tool-Calling Agent berbasis LLM opsional.
+Proyek ini merupakan prototipe aplikasi berbasis Python dan Streamlit untuk membantu analisis awal kinerja PLTS On-Grid. Sistem menggabungkan Hybrid Retrieval (BM25 + dense LSA + RRF), TF-IDF sebagai baseline, kalkulator deterministik PR/CUF/selisih energi, serta Tool-Calling Agent berbasis LLM opsional.
 
 > **Batasan penting:** aplikasi ini hanya membantu analisis awal berdasarkan dokumen dan angka yang dimasukkan. Aplikasi tidak melakukan diagnosis kerusakan definitif, pemantauan inverter secara real-time, perubahan setelan peralatan, atau pengendalian perangkat PLTS. Hasil harus diperiksa kembali terhadap sumber asli dan data lapangan.
 
 ## Fitur
 
-- Pencarian potongan dokumen menggunakan TF-IDF sebagai baseline RAG.
+- Hybrid Retrieval aktif menggabungkan BM25, dense latent semantic representation berbasis LSA, dan Reciprocal Rank Fusion (RRF).
+- TF-IDF + cosine similarity dipertahankan sebagai baseline yang dapat dipilih.
 - Metadata sumber, ID chunk, cuplikan, dan tautan rujukan ditampilkan bersama hasil.
 - Status jawaban dibatasi menjadi `cukup_data`, `data_belum_cukup`, `informasi_tidak_ditemukan`, atau `perlu_verifikasi`.
 - Tool-Calling Agent dapat memilih retrieval Knowledge Base atau kalkulator Python saat LLM dan function calling provider tersedia.
@@ -22,6 +23,7 @@ Proyek ini merupakan prototipe aplikasi berbasis Python dan Streamlit untuk memb
 ├── app.py
 ├── plts_assistant/
 │   ├── agent.py           # Tool-Calling Agent dan definisi tools
+│   ├── hybrid_retrieval.py # BM25 + dense LSA + RRF
 │   ├── calculator.py
 │   ├── config.py
 │   ├── documents.py
@@ -84,6 +86,7 @@ LLM_API_KEY=isi_api_key_di_lingkungan_lokal
 LLM_BASE_URL=
 LLM_MODEL=
 LLM_TIMEOUT_SECONDS=45
+RETRIEVAL_METHOD=hybrid
 ```
 
 - `LLM_API_KEY` wajib diisi untuk mengaktifkan LLM.
@@ -92,7 +95,7 @@ LLM_TIMEOUT_SECONDS=45
 - Jangan pernah mengunggah `.env`, API key, token, atau kredensial ke repository publik.
 - Provider, model, biaya, dan kebijakan retensi data perlu diperiksa sendiri sebelum digunakan.
 
-Jika provider tidak dapat diakses, aplikasi akan menampilkan mode retrieval-only dan bukan hasil generasi LLM.
+Jika provider tidak dapat diakses, aplikasi akan menampilkan mode retrieval-only dan bukan hasil generasi LLM. Untuk uji provider nyata setelah konfigurasi, jalankan `python scripts/smoke_test_provider.py`. Skrip memeriksa pemanggilan tool kalkulator CUF dan retrieval Knowledge Base tanpa mencetak API key.
 
 ## Menjalankan pengujian
 
@@ -130,9 +133,9 @@ Agent meminta LLM memilih tool. Fungsi kalkulator tetap deterministik dan tidak 
 
 Keluaran menyertakan `agent_mode` dan `tool_calls` agar mode kerja dan tool yang dipanggil dapat diperiksa.
 
-## Retrieval aktif dan rencana pengembangan
+## Retrieval aktif dan baseline
 
-Metode yang aktif tetap TF-IDF dengan cosine similarity, top-k 4 dan threshold 0,12 sebagai konfigurasi awal. Hybrid Retrieval belum diimplementasikan. Rencana eksperimen untuk menggabungkan BM25, Dense Retrieval dan Reciprocal Rank Fusion dijelaskan pada `docs/RENCANA_HYBRID_RETRIEVAL.md`. TF-IDF dipertahankan sebagai baseline pembanding.
+Metode default adalah Hybrid Retrieval: BM25 + dense latent semantic representation berbasis LSA + Reciprocal Rank Fusion (RRF). TF-IDF + cosine similarity dipertahankan sebagai baseline pembanding. Atur `RETRIEVAL_METHOD=hybrid` atau `RETRIEVAL_METHOD=tfidf` pada `.env`, lalu mulai ulang aplikasi. Dense LSA bukan transformer sentence embedding; backend yang aktif ditampilkan di sidebar. Rincian metode dan batasannya ada di `docs/RENCANA_HYBRID_RETRIEVAL.md`.
 
 ## Evaluasi progres mingguan
 
@@ -140,6 +143,8 @@ Metode yang aktif tetap TF-IDF dengan cosine similarity, top-k 4 dan threshold 0
 - Evaluasi 20 pertanyaan lanjutan: `scripts/run_evaluasi_minggu_09.py`.
 - Skenario tool-calling Agent: `tests/test_agent_scenarios.json`.
 - Unit test Agent: `tests/test_agent.py` (termasuk simulasi tool-calling end-to-end tanpa API sungguhan).
+- Uji provider aktual: `scripts/smoke_test_provider.py` (memerlukan kredensial provider lokal).
+- Panduan demonstrasi final: `docs/PANDUAN_DEMO_FINAL.md`.
 - Daftar status dan sisa pekerjaan: `docs/STATUS_PENGEMBANGAN_80_PERSEN.md`.
 
 Jalankan evaluasi 20 pertanyaan dengan:
@@ -211,9 +216,9 @@ git push -u origin main
 
 Ganti `USERNAME` dan `REPOSITORY` sesuai repository yang dibuat. Periksa kembali daftar file sebelum menjalankan `git push`.
 
-## Status implementasi
+## Status implementasi dan validasi
 
-Repository ini adalah paket awal yang dapat dijalankan dan diuji. Status provider LLM bergantung pada konfigurasi dan akses provider pengguna. Catatan knowledge base artikel masih berupa ringkasan, bukan telaah artikel lengkap. Hasil evaluasi aktual harus dibuat dengan menjalankan skrip; tidak ada angka evaluasi yang diklaim sebelum program dijalankan.
+Implementasi kode mencakup UI demo, TF-IDF baseline, Hybrid BM25 + dense LSA + RRF, kalkulator, Tool-Calling Agent, evaluasi perbandingan, dan CI. Provider LLM nyata harus diuji pada lingkungan lokal dengan `python scripts/smoke_test_provider.py`. Catatan artikel pada Knowledge Base masih berupa ringkasan dan perlu diverifikasi terhadap sumber asli. Hasil evaluasi aktual harus dibaca dari artefak skrip; target-document coverage bukan akurasi jawaban generatif. Lihat `docs/STATUS_PENGEMBANGAN_FINAL.md` dan `docs/PANDUAN_DEMO_FINAL.md`.
 
 ## Referensi teknis utama
 

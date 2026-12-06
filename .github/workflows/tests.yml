@@ -36,7 +36,7 @@ jobs:
       - name: Run unit and integration tests
         run: python -m pytest -q
 
-      - name: Run 20-question TF-IDF retrieval evaluation
+      - name: Compare TF-IDF and Hybrid retrieval on 20 questions
         run: python scripts/run_evaluasi_minggu_09.py
 
       - name: Upload retrieval evaluation

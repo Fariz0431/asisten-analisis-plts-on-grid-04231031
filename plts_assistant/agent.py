@@ -180,7 +180,7 @@ class ToolCallingAgent:
             status = "perlu_verifikasi"
             summary = (
                 "Agent tool-calling belum dapat dijalankan. Sistem hanya menampilkan "
-                "kandidat dokumen hasil retrieval TF-IDF; potongan ini belum menjadi "
+                "kandidat dokumen hasil retrieval aktif; potongan ini belum menjadi "
                 "jawaban generatif dan perlu diperiksa pada sumber asli."
             )
         else:

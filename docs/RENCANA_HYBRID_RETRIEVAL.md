@@ -1,24 +1,36 @@
-# Rencana Pengembangan Hybrid Retrieval
+# Hybrid Retrieval — Implementasi dan Protokol Evaluasi
 
 ## Status
-Hybrid Retrieval adalah rencana pengembangan, belum menjadi metode retrieval aktif pada repository ini. Metode aktif tetap TF-IDF dengan cosine similarity.
+Hybrid Retrieval telah diimplementasikan sebagai metode default aplikasi. TF-IDF tetap tersedia sebagai baseline pembanding dan dapat dipilih melalui konfigurasi.
 
-## Kandidat arsitektur
-1. BM25 untuk pencarian leksikal.
-2. Dense Retrieval untuk pencarian kemiripan makna menggunakan embeddings.
-3. Reciprocal Rank Fusion (RRF) untuk menggabungkan ranking kedua retriever.
-4. Pemilihan top-k akhir dan evaluasi relevansi chunk.
+## Arsitektur
 
-## Rencana eksperimen
-- Gunakan 20 pertanyaan pada tests/test_cases_minggu_09.json.
-- Jalankan TF-IDF baseline dan simpan hasil.
-- Implementasikan BM25 serta Dense Retrieval sebagai kandidat terpisah.
-- Gabungkan ranking dengan RRF.
-- Bandingkan target document coverage, hit@k, hasil pertanyaan negatif, dan penilaian relevansi manual.
-- Catat waktu indexing, latency, kebutuhan memori, ukuran model embedding, dan dependensi.
-- Jangan menyatakan Hybrid Retrieval lebih akurat jika hasil uji tidak mendukung.
+1. BM25 memberi peringkat berdasarkan kemunculan istilah dengan pembobotan frekuensi dan panjang dokumen.
+2. Dense LSA memetakan matriks TF-IDF ke representasi vektor laten berdimensi lebih rendah menggunakan TruncatedSVD.
+3. Reciprocal Rank Fusion (RRF) menggabungkan peringkat BM25 dan Dense LSA. Skor dinormalisasi pada rentang 0–1.
+4. Hasil akhir dibatasi oleh top-k dan threshold.
 
-## Kandidat evaluasi
-Target document hit@k, Precision@k berdasarkan penilaian relevansi, Recall@k, MRR, false positive, dan latency per query.
+Dense LSA merupakan dense latent semantic representation berbasis dekomposisi matriks, bukan transformer sentence embedding. Metode ini dipilih agar prototype dapat dijalankan tanpa mengunduh model neural eksternal. Pada korpus kecil yang tidak memenuhi syarat proyeksi, sistem memakai dense TF-IDF sebagai fallback dan menampilkan backend aktif pada sidebar.
 
-Dense Retrieval membutuhkan model embedding. Pemilihan model perlu mempertimbangkan bahasa Indonesia, lisensi, ukuran, dan kemampuan berjalan di lingkungan pengguna.
+## Konfigurasi
+Atur di file .env:
+- RETRIEVAL_METHOD=hybrid untuk metode gabungan.
+- RETRIEVAL_METHOD=tfidf untuk baseline.
+- RETRIEVAL_TOP_K dan RETRIEVAL_THRESHOLD untuk jumlah hasil dan ambang skor.
+
+Aplikasi perlu dimulai ulang setelah perubahan konfigurasi.
+
+## Evaluasi
+Jalankan:
+~~~bash
+python scripts/run_evaluasi_minggu_09.py
+~~~
+
+Skrip membandingkan dua metode pada 20 pertanyaan yang sama. Hasil CSV dan JSON memuat target-document coverage, question hit rate, dan pemeriksaan negative query.
+
+## Batas interpretasi
+- Skor cosine similarity TF-IDF dan skor RRF Hybrid memiliki makna berbeda dan tidak boleh dibandingkan langsung sebagai ukuran kualitas.
+- Target-document coverage tidak sama dengan akurasi jawaban generatif.
+- Precision@k dan penilaian relevansi perlu dilengkapi melalui review manual.
+- Tidak boleh menyatakan Hybrid lebih baik sebelum hasil evaluasi aktual mendukungnya.
+- Dense LSA bukan sentence embedding neural; pemakaian model embedding multilingual dapat menjadi eksperimen berikutnya bila lisensi, perangkat, dan sumber daya komputasi tersedia.

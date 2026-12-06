@@ -1,11 +1,11 @@
 """Alur retrieval, jawaban fallback, dan validasi rujukan."""
-
 from __future__ import annotations
 
 from typing import Any
 
 from .config import Settings
 from .documents import Chunk, build_chunks, load_documents
+from .hybrid_retrieval import HybridRetriever
 from .llm import LLMClient, LLMConfigurationError
 from .retrieval import SearchResult, TfidfRetriever
 from .schemas import AssistantAnswer, SourceReference
@@ -20,7 +20,10 @@ class AssistantEngine:
             chunk_size=settings.chunk_size,
             overlap=settings.chunk_overlap,
         )
-        self.retriever = TfidfRetriever(self.chunks) if self.chunks else None
+        self.tfidf_retriever = TfidfRetriever(self.chunks) if self.chunks else None
+        self.hybrid_retriever = HybridRetriever(self.chunks) if self.chunks else None
+        # Alias untuk kompatibilitas dengan pemanggil versi sebelumnya.
+        self.retriever = self.tfidf_retriever
         self.llm_client: LLMClient | None = None
         should_use_llm = settings.llm_enabled if use_llm is None else use_llm
         if should_use_llm:
@@ -28,6 +31,15 @@ class AssistantEngine:
                 self.llm_client = LLMClient(settings)
             except LLMConfigurationError:
                 self.llm_client = None
+
+    @property
+    def retrieval_diagnostics(self) -> dict[str, str]:
+        return {
+            "default_method": self.settings.retrieval_method,
+            "hybrid_dense_backend": (
+                self.hybrid_retriever.dense_backend if self.hybrid_retriever else "tidak tersedia"
+            ),
+        }
 
     @staticmethod
     def _source_reference(result: SearchResult) -> SourceReference:
@@ -42,14 +54,25 @@ class AssistantEngine:
             skor_retrieval=result.score,
         )
 
-    def search(self, question: str, top_k: int | None = None, threshold: float | None = None) -> list[SearchResult]:
-        if self.retriever is None:
+    def search(
+        self,
+        question: str,
+        top_k: int | None = None,
+        threshold: float | None = None,
+        method: str | None = None,
+    ) -> list[SearchResult]:
+        selected_method = (method or self.settings.retrieval_method).lower()
+        selected_top_k = self.settings.top_k if top_k is None else top_k
+        selected_threshold = self.settings.retrieval_threshold if threshold is None else threshold
+        if selected_method == "tfidf":
+            retriever = self.tfidf_retriever
+        elif selected_method == "hybrid":
+            retriever = self.hybrid_retriever
+        else:
+            raise ValueError("Metode retrieval harus 'tfidf' atau 'hybrid'.")
+        if retriever is None:
             return []
-        return self.retriever.search(
-            question,
-            top_k=top_k or self.settings.top_k,
-            threshold=self.settings.retrieval_threshold if threshold is None else threshold,
-        )
+        return retriever.search(question, top_k=selected_top_k, threshold=selected_threshold)
 
     def ask(
         self,
@@ -87,8 +110,9 @@ class AssistantEngine:
             answer = AssistantAnswer(
                 status="perlu_verifikasi",
                 ringkasan=(
-                    "LLM belum aktif. Hasil di bawah merupakan potongan dokumen yang ditemukan oleh TF-IDF, "
-                    "bukan jawaban generatif dan belum dinilai kecukupan buktinya."
+                    f"LLM belum aktif. Hasil di bawah merupakan kandidat dokumen dari "
+                    f"{self.settings.retrieval_method.upper()}, bukan jawaban generatif "
+                    "dan belum dinilai kecukupan buktinya."
                 ),
                 temuan_dokumen=[
                     f"{hit.chunk.chunk_id} (skor {hit.score:.4f}): {hit.chunk.text[:360].strip()}"
@@ -100,7 +124,7 @@ class AssistantEngine:
                     "Aktifkan LLM hanya setelah provider dan kebijakan datanya diperiksa.",
                 ],
                 keterbatasan=[
-                    "TF-IDF mengukur kemiripan leksikal, bukan kebenaran atau kecukupan bukti.",
+                    "Skor retrieval mengukur relevansi kandidat, bukan kebenaran atau kecukupan bukti.",
                     "Mode retrieval-only tidak melakukan generasi jawaban dengan model bahasa.",
                 ],
             )
@@ -109,11 +133,7 @@ class AssistantEngine:
             return answer
 
         context = [
-            {
-                "id_chunk": hit.chunk.chunk_id,
-                "judul": hit.chunk.title,
-                "teks": hit.chunk.text,
-            }
+            {"id_chunk": hit.chunk.chunk_id, "judul": hit.chunk.title, "teks": hit.chunk.text}
             for hit in hits
         ]
         try:
@@ -121,7 +141,9 @@ class AssistantEngine:
             cited_ids = raw.get("sumber", [])
             if isinstance(cited_ids, list):
                 valid_ids = {source.id_chunk for source in sources}
-                selected_sources = [source for source in sources if source.id_chunk in set(cited_ids) & valid_ids]
+                selected_sources = [
+                    source for source in sources if source.id_chunk in set(cited_ids) & valid_ids
+                ]
             else:
                 selected_sources = []
             raw["sumber"] = [source.model_dump() for source in selected_sources]
@@ -140,11 +162,11 @@ class AssistantEngine:
                 answer.hasil_perhitungan = calculation_result
             return answer
         except Exception as exc:
-            fallback = AssistantAnswer(
+            return AssistantAnswer(
                 status="perlu_verifikasi",
                 ringkasan=(
-                    "Generasi jawaban tidak berhasil divalidasi. Potongan retrieval ditampilkan agar sumber "
-                    "dapat diperiksa secara manual; jawaban model tidak digunakan."
+                    "Generasi jawaban tidak berhasil divalidasi. Potongan retrieval ditampilkan "
+                    "agar sumber dapat diperiksa secara manual; jawaban model tidak digunakan."
                 ),
                 temuan_dokumen=[hit.chunk.text[:360].strip() for hit in hits],
                 sumber=sources,
@@ -152,4 +174,3 @@ class AssistantEngine:
                 keterbatasan=[f"Validasi/pemanggilan LLM gagal: {type(exc).__name__}."],
                 hasil_perhitungan=calculation_result,
             )
-            return fallback
