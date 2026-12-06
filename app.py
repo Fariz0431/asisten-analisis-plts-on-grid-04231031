@@ -96,9 +96,11 @@ def main() -> None:
         st.write(f"**Top-k / threshold:** {settings.top_k} / {settings.retrieval_threshold:.2f}")
         st.write(f"**Dokumen / chunk:** {len(engine.documents)} / {len(engine.chunks)}")
         st.divider()
-        if settings.llm_enabled:
-            st.success(f"Konfigurasi LLM tersedia · {settings.llm_model}")
-            st.caption("Dukungan function calling tetap perlu dibuktikan dengan smoke test provider.")
+        if engine.llm_client is not None:
+            st.success(f"Klien LLM siap · {settings.llm_model}")
+            st.caption("Koneksi dan function calling tetap perlu dibuktikan dengan smoke test provider.")
+        elif settings.llm_enabled:
+            st.warning(f"Klien LLM gagal diinisialisasi ({engine.llm_initialization_error}). Retrieval-only tetap tersedia.")
         else:
             st.warning("LLM belum dikonfigurasi — Agent berada pada mode retrieval-only.")
         st.caption("Simpan API key hanya pada .env lokal. Jangan masukkan ke chat atau commit.")
@@ -207,7 +209,7 @@ def main() -> None:
             "threshold": settings.retrieval_threshold,
             "chunk_size": settings.chunk_size,
             "chunk_overlap": settings.chunk_overlap,
-            "llm_configured": settings.llm_enabled,
+            "llm_configured": engine.llm_client is not None,
             "llm_model": settings.llm_model or None,
         })
 

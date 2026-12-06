@@ -25,12 +25,15 @@ class AssistantEngine:
         # Alias untuk kompatibilitas dengan pemanggil versi sebelumnya.
         self.retriever = self.tfidf_retriever
         self.llm_client: LLMClient | None = None
+        self.llm_initialization_error: str | None = None
         should_use_llm = settings.llm_enabled if use_llm is None else use_llm
         if should_use_llm:
             try:
                 self.llm_client = LLMClient(settings)
-            except LLMConfigurationError:
+            except Exception as exc:
+                # Jangan gagalkan UI retrieval-only hanya karena konfigurasi SDK tidak valid.
                 self.llm_client = None
+                self.llm_initialization_error = type(exc).__name__
 
     @property
     def retrieval_diagnostics(self) -> dict[str, str]:
