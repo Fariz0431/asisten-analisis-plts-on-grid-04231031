@@ -14,7 +14,7 @@ Tanggal pembaruan: 7 Desember 2026.
 | Tool-Calling Agent | Empat tool dan alur gabungan | Uji provider nyata dengan smoke test |
 | Fallback | Retrieval-only dan penanganan sebagian tool | Skenario otomatis |
 | Evaluasi | Perbandingan dua metode pada 20 pertanyaan | Baca hasil CSV/JSON dan review relevansi |
-| CI | Compile, pytest, evaluasi pada Python 3.10–3.12 | Periksa run terbaru |
+| CI | Compile, pytest, evaluasi pada Python 3.10–3.12 | Lulus pada commit 1ac9a7e: 34 test per versi, kompilasi dan evaluasi berhasil |
 | Dokumentasi demo | Panduan final dan urutan skenario | Latihan demo manual |
 
 ## Validasi yang tidak boleh diklaim sebelum dilakukan
@@ -34,3 +34,14 @@ streamlit run app.py
 ~~~
 
 Kriteria demo: seluruh test lulus, hasil evaluasi diperiksa, aplikasi dapat dibuka, pertanyaan demo dapat dijalankan, sumber dapat ditelusuri, dan keterbatasan dijelaskan secara jujur.
+
+
+## Bukti evaluasi CI terbaru
+
+Pada GitHub Actions run 47681936546, setiap versi Python 3.10, 3.11, dan 3.12 menjalankan 34 test dan lulus. Evaluasi 20 pertanyaan menghasilkan target-document coverage 91,67% untuk TF-IDF dan 100% untuk Hybrid. Question hit rate masing-masing 90% dan 95%. Pemeriksaan satu pertanyaan negatif berhasil pada kedua metode.
+
+Rincian, tautan CI, dan batas interpretasi tercantum pada docs/HASIL_EVALUASI_RETRIEVAL.md.
+
+## Status penyelesaian
+
+Implementasi codebase dan pemeriksaan otomatis pada repository telah selesai untuk ruang lingkup prototype demo. Validasi provider LLM nyata, uji browser pada komputer presentasi, dan verifikasi enam catatan artikel terhadap sumber asli tetap memerlukan pelaksanaan pada lingkungan pengguna atau pemeriksaan dokumen sumber. Hal tersebut tidak boleh diberi label lulus sebelum buktinya tersedia.

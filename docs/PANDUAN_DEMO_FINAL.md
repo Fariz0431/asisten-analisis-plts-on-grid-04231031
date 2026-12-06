@@ -58,3 +58,8 @@ Pertanyaan masuk ke Tool-Calling Agent. Model memilih tool. Tool retrieval menca
 | Provider gagal atau kuota habis | Demo retrieval-only dan kalkulator; jelaskan keterbatasannya |
 | Sumber tidak ditemukan | Tampilkan abstention, jangan memaksakan jawaban |
 | Sumber kurang relevan | Buka sumber asli dan jelaskan bahwa skor retrieval bukan bukti kebenaran |
+
+
+## Hasil evaluasi awal untuk slide
+
+Pada 20 pertanyaan uji, Hybrid mencapai target-document coverage 100% (24/24) dan question hit rate 95% (19/20). TF-IDF mencapai target-document coverage 91,67% (22/24) dan question hit rate 90% (18/20). Kedua metode menolak satu pertanyaan negatif dengan benar. Nyatakan bahwa hasil ini berlaku untuk dataset uji proyek dan bukan akurasi jawaban generatif. Rincian ada di docs/HASIL_EVALUASI_RETRIEVAL.md.

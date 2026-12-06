@@ -218,7 +218,7 @@ Ganti `USERNAME` dan `REPOSITORY` sesuai repository yang dibuat. Periksa kembali
 
 ## Status implementasi dan validasi
 
-Implementasi kode mencakup UI demo, TF-IDF baseline, Hybrid BM25 + dense LSA + RRF, kalkulator, Tool-Calling Agent, evaluasi perbandingan, dan CI. Provider LLM nyata harus diuji pada lingkungan lokal dengan `python scripts/smoke_test_provider.py`. Catatan artikel pada Knowledge Base masih berupa ringkasan dan perlu diverifikasi terhadap sumber asli. Hasil evaluasi aktual harus dibaca dari artefak skrip; target-document coverage bukan akurasi jawaban generatif. Lihat `docs/STATUS_PENGEMBANGAN_FINAL.md` dan `docs/PANDUAN_DEMO_FINAL.md`.
+Implementasi kode mencakup UI demo, TF-IDF baseline, Hybrid BM25 + dense LSA + RRF, kalkulator, Tool-Calling Agent, evaluasi perbandingan, dan CI. Provider LLM nyata harus diuji pada lingkungan lokal dengan `python scripts/smoke_test_provider.py`. Catatan artikel pada Knowledge Base masih berupa ringkasan dan perlu diverifikasi terhadap sumber asli. Hasil evaluasi aktual harus dibaca dari artefak skrip; target-document coverage bukan akurasi jawaban generatif. Lihat `docs/STATUS_PENGEMBANGAN_FINAL.md`, `docs/HASIL_EVALUASI_RETRIEVAL.md`, dan `docs/PANDUAN_DEMO_FINAL.md`.
 
 ## Referensi teknis utama
 
