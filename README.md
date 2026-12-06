@@ -145,6 +145,7 @@ Metode default adalah Hybrid Retrieval: BM25 + dense latent semantic representat
 - Unit test Agent: `tests/test_agent.py` (termasuk simulasi tool-calling end-to-end tanpa API sungguhan).
 - Uji provider aktual: `scripts/smoke_test_provider.py` (memerlukan kredensial provider lokal).
 - Panduan demonstrasi final: `docs/PANDUAN_DEMO_FINAL.md`.
+- Tanya jawab untuk sesi demo: `docs/TANYA_JAWAB_DEMO.md`.
 - Daftar status dan sisa pekerjaan: `docs/STATUS_PENGEMBANGAN_80_PERSEN.md`.
 
 Jalankan evaluasi 20 pertanyaan dengan:

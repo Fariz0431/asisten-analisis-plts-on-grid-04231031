@@ -63,3 +63,6 @@ Pertanyaan masuk ke Tool-Calling Agent. Model memilih tool. Tool retrieval menca
 ## Hasil evaluasi awal untuk slide
 
 Pada 20 pertanyaan uji, Hybrid mencapai target-document coverage 100% (24/24) dan question hit rate 95% (19/20). TF-IDF mencapai target-document coverage 91,67% (22/24) dan question hit rate 90% (18/20). Kedua metode menolak satu pertanyaan negatif dengan benar. Nyatakan bahwa hasil ini berlaku untuk dataset uji proyek dan bukan akurasi jawaban generatif. Rincian ada di docs/HASIL_EVALUASI_RETRIEVAL.md.
+
+
+Lihat juga dokumen docs/TANYA_JAWAB_DEMO.md untuk jawaban singkat atas pertanyaan dosen/penguji.
