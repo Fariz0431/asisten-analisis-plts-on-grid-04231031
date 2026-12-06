@@ -151,7 +151,8 @@ class HybridRetriever:
         ranked_fused = sorted(fused.items(), key=lambda item: item[1], reverse=True)
         results: list[SearchResult] = []
         for index, raw_score in ranked_fused:
-            score = min(1.0, raw_score / normalizer)
+            # Reserve 1.0 as a strict no-results threshold for diagnostics and tests.
+            score = min(0.99, raw_score / normalizer)
             if score < threshold:
                 continue
             results.append(SearchResult(chunk=self.chunks[index], score=float(score)))
