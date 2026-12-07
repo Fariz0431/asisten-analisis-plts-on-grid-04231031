@@ -9,6 +9,8 @@ Proyek ini merupakan prototipe aplikasi berbasis Python dan Streamlit untuk memb
 - Hybrid Retrieval aktif menggabungkan BM25, dense latent semantic representation berbasis LSA, dan Reciprocal Rank Fusion (RRF).
 - TF-IDF + cosine similarity dipertahankan sebagai baseline yang dapat dipilih.
 - Metadata sumber, ID chunk, cuplikan, dan tautan rujukan ditampilkan bersama hasil.
+- Pencarian web langsung tersedia pada tab **Pencarian Web** menggunakan DDGS (tanpa API key tambahan), dengan filter waktu dan tautan sumber.
+- Tool-Calling Agent dapat memilih tool `search_web` ketika LLM/function calling aktif; hasil web tetap ditandai perlu verifikasi.
 - Status jawaban dibatasi menjadi `cukup_data`, `data_belum_cukup`, `informasi_tidak_ditemukan`, atau `perlu_verifikasi`.
 - Tool-Calling Agent dapat memilih retrieval Knowledge Base atau kalkulator Python saat LLM dan function calling provider tersedia.
 - LLM bersifat opsional. Tanpa konfigurasi LLM, aplikasi berjalan dalam mode retrieval-only dan kalkulator tetap tersedia pada tab manual.
@@ -46,6 +48,7 @@ Proyek ini merupakan prototipe aplikasi berbasis Python dan Streamlit untuk memb
 Petunjuk lengkap untuk memperbarui repository, menyiapkan VS Code/Python, mengatur .env, menguji provider, menjalankan aplikasi, serta melaksanakan skenario demo tersedia pada:
 
 - [Langkah Persiapan dan Demonstrasi Project](docs/LANGKAH_PERSIAPAN_DAN_DEMO.md)
+- [Panduan Pencarian Web](docs/PANDUAN_PENCARIAN_WEB.md)
 
 ## Persyaratan
 
@@ -126,11 +129,18 @@ python scripts/run_evaluasi_minggu_09.py
 
 Evaluasi 20 pertanyaan menghasilkan CSV dan JSON di `outputs/`. Skrip ini juga dijalankan oleh GitHub Actions. Hasil mengukur ketercakupan dokumen target dan pemeriksaan pertanyaan negatif, bukan akurasi jawaban generatif.
 
+## Pencarian informasi web
+
+Tab **Pencarian Web** dapat digunakan tanpa LLM untuk mencari informasi PLTS dari internet. Implementasi memakai pustaka DDGS (metasearch), dengan region `id-id`, SafeSearch moderat, dan maksimum lima hasil per pencarian. Tidak diperlukan API key mesin pencari untuk konfigurasi dasar.
+
+Hasil hanya berupa metadata halaman dan cuplikan dari mesin pencari, bukan ekstraksi atau pemeriksaan isi penuh halaman. Periksa halaman asli, tanggal, penulis, dokumen pendukung, dan kredibilitas domain sebelum menggunakan klaim sebagai rujukan akademik. Ketersediaan hasil bergantung pada koneksi dan layanan mesin pencari; pencarian dapat terkena pembatasan atau gagal sementara.
+
 ## Tool-Calling Agent
 
-Modul `plts_assistant/agent.py` menambahkan Agent dengan empat tools:
+Modul `plts_assistant/agent.py` menambahkan Agent dengan lima tools:
 
 - `search_knowledge_base`: pencarian dokumen menggunakan metode retrieval aktif (Hybrid atau TF-IDF baseline).
+- `search_web`: pencarian metadata dan cuplikan halaman web eksternal; URL ditampilkan pada bagian sumber web.
 - `calculate_performance_ratio`: kalkulasi PR dengan fungsi Python.
 - `calculate_cuf`: kalkulasi CUF dengan fungsi Python.
 - `calculate_energy_difference`: kalkulasi selisih energi dengan fungsi Python.

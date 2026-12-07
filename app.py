@@ -6,6 +6,7 @@ from plts_assistant.agent import ToolCallingAgent
 from plts_assistant.calculator import calculate_cuf, calculate_energy_difference, calculate_performance_ratio
 from plts_assistant.config import settings
 from plts_assistant.pipeline import AssistantEngine
+from plts_assistant.web_search import search_web
 
 st.set_page_config(page_title="Asisten Analisis PLTS On-Grid", page_icon="☀️", layout="wide")
 
@@ -74,13 +75,22 @@ def render_answer(result: dict) -> None:
                 st.write(source.get("kutipan", ""))
                 if source.get("url"):
                     st.markdown(f"[Buka sumber asli]({source['url']})")
+    web_sources = result.get("sumber_web") or []
+    if web_sources:
+        st.markdown("### Sumber dari pencarian web")
+        for source in web_sources:
+            with st.expander(f"{source.get('title', 'Tanpa judul')} · {source.get('domain', '')}"):
+                st.write(source.get("snippet", ""))
+                if source.get("published"):
+                    st.caption(f"Tanggal dari hasil pencarian: {source['published']} (periksa pada halaman asli)")
+                st.markdown(f"[Buka halaman sumber]({source.get('url', '')})")
     with st.expander("Keluaran terstruktur"):
         st.json(result)
 
 
 def main() -> None:
     st.title("☀️ Asisten Analisis Kinerja dan Gangguan PLTS On-Grid")
-    st.caption("Prototipe analisis awal PLTS dengan Hybrid Retrieval, Tool-Calling Agent, dan kalkulator Python.")
+    st.caption("Prototipe analisis awal PLTS dengan Hybrid Retrieval, pencarian web, Tool-Calling Agent, dan kalkulator Python.")
 
     try:
         engine = get_engine()
@@ -105,8 +115,8 @@ def main() -> None:
             st.warning("LLM belum dikonfigurasi — Agent berada pada mode retrieval-only.")
         st.caption("Simpan API key hanya pada .env lokal. Jangan masukkan ke chat atau commit.")
 
-    tab_assistant, tab_calculator, tab_kb, tab_about = st.tabs(
-        ["Asisten & Agent", "Kalkulator PLTS", "Knowledge Base", "Tentang sistem"]
+    tab_assistant, tab_web, tab_calculator, tab_kb, tab_about = st.tabs(
+        ["Asisten & Agent", "Pencarian Web", "Kalkulator PLTS", "Knowledge Base", "Tentang sistem"]
     )
 
     with tab_assistant:
@@ -143,6 +153,50 @@ def main() -> None:
             st.markdown("**Pertanyaan yang dianalisis:**")
             st.info(st.session_state.get("last_question", ""))
             render_answer(result)
+
+    with tab_web:
+        st.subheader("Pencarian informasi PLTS dari internet")
+        st.write("Cari informasi teknis, dokumentasi resmi, standar, publikasi, dan perkembangan PLTS. Fitur ini dapat digunakan tanpa LLM.")
+        st.warning("Hasil berupa judul dan cuplikan mesin pencari, bukan isi lengkap halaman. Buka sumber asli dan periksa tanggal, penulis, dan relevansi sebelum mengutip.")
+        web_query = st.text_input(
+            "Kata kunci pencarian", key="web_search_query",
+            placeholder="Contoh: panduan resmi PVsyst performance ratio soiling loss",
+        )
+        time_label = st.selectbox(
+            "Rentang waktu",
+            ["Semua waktu", "1 hari terakhir", "1 minggu terakhir", "1 bulan terakhir", "1 tahun terakhir"],
+            key="web_search_time",
+        )
+        time_values = {
+            "Semua waktu": None, "1 hari terakhir": "d", "1 minggu terakhir": "w",
+            "1 bulan terakhir": "m", "1 tahun terakhir": "y",
+        }
+        if st.button("Cari di internet", type="primary", disabled=not web_query.strip()):
+            with st.spinner("Sedang mencari halaman web..."):
+                try:
+                    st.session_state["web_search_results"] = search_web(
+                        web_query, max_results=5, timelimit=time_values[time_label]
+                    )
+                    st.session_state["web_search_error"] = None
+                    st.session_state["web_search_last_query"] = web_query
+                except Exception as exc:
+                    st.session_state["web_search_results"] = []
+                    st.session_state["web_search_error"] = f"{type(exc).__name__}: {exc}"
+        search_error = st.session_state.get("web_search_error")
+        if search_error:
+            st.error(f"Pencarian belum berhasil: {search_error}")
+        web_results = st.session_state.get("web_search_results") or []
+        if web_results:
+            st.caption(f"{len(web_results)} hasil untuk: {st.session_state.get('web_search_last_query', '')}")
+            for index, item in enumerate(web_results, start=1):
+                with st.container(border=True):
+                    st.markdown(f"**{index}. [{item['title']}]({item['url']})**")
+                    st.caption(item["domain"])
+                    st.write(item["snippet"])
+                    if item.get("published"):
+                        st.caption(f"Tanggal hasil: {item['published']}")
+        elif not search_error:
+            st.info("Masukkan kata kunci, kemudian klik Cari di internet.")
 
     with tab_calculator:
         st.subheader("Kalkulator parameter PLTS")
@@ -195,11 +249,13 @@ def main() -> None:
         st.subheader("Arsitektur dan batasan")
         st.markdown(
             """
-            **Alur:** pertanyaan → Tool-Calling Agent → pencarian dokumen dan/atau kalkulator Python → validasi sumber → jawaban terstruktur.
+            **Alur:** pertanyaan → Tool-Calling Agent → pencarian Knowledge Base lokal dan/atau web serta kalkulator Python → validasi sumber → jawaban terstruktur.
 
-            **Retrieval:** TF-IDF + cosine similarity sebagai baseline; Hybrid menggabungkan BM25, dense latent semantic representation berbasis LSA, dan Reciprocal Rank Fusion (RRF).
+            **Retrieval lokal:** TF-IDF + cosine similarity sebagai baseline; Hybrid menggabungkan BM25, dense latent semantic representation berbasis LSA, dan Reciprocal Rank Fusion (RRF).
 
-            **Batasan:** sistem membantu analisis awal, bukan diagnosis definitif. Sistem tidak membaca logger/SCADA secara langsung, tidak memantau inverter real-time, dan tidak mengendalikan perangkat. Kode alarm memerlukan manual sesuai merek dan model peralatan.
+            **Pencarian web:** menggunakan DDGS untuk memperoleh hingga lima hasil ber-region Indonesia. Fitur manual tersedia tanpa LLM; Agent dapat memilih tool search_web jika provider mendukung function calling.
+
+            **Batasan:** sistem membantu analisis awal, bukan diagnosis definitif. Hasil web hanya cuplikan mesin pencari, bukan verifikasi isi penuh halaman. Sistem tidak membaca logger/SCADA secara langsung, tidak memantau inverter real-time, dan tidak mengendalikan perangkat. Kode alarm memerlukan manual sesuai merek dan model peralatan.
             """
         )
         st.json({
@@ -211,6 +267,7 @@ def main() -> None:
             "chunk_overlap": settings.chunk_overlap,
             "llm_configured": engine.llm_client is not None,
             "llm_model": settings.llm_model or None,
+            "web_search": "DDGS metasearch, region id-id, max 5 results",
         })
 
 

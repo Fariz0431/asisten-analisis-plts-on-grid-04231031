@@ -77,6 +77,7 @@ def test_agent_exposes_retrieval_and_three_calculator_tools():
     names = {item["function"]["name"] for item in AGENT_TOOLS}
     assert names == {
         "search_knowledge_base",
+        "search_web",
         "calculate_performance_ratio",
         "calculate_cuf",
         "calculate_energy_difference",
@@ -235,3 +236,50 @@ def test_agent_keeps_data_insufficient_status_without_calling_tools():
     assert answer.status == "data_belum_cukup"
     assert answer.tool_calls == []
     assert len(completions.calls) == 1
+
+
+def test_agent_search_web_tool_returns_results():
+    fake_results = [{
+        "title": "PVsyst official documentation",
+        "url": "https://www.pvsyst.com/help/example.html",
+        "snippet": "Official documentation excerpt.",
+        "domain": "pvsyst.com",
+    }]
+    agent = ToolCallingAgent(DummyEngine(), web_search_fn=lambda **kwargs: fake_results)
+    payload, hits, calculation = agent._execute_tool(
+        "search_web", {"query": "PVsyst PR"}, top_k=4, threshold=0.12
+    )
+    assert payload["jumlah_hasil"] == 1
+    assert payload["hasil"][0]["url"] == fake_results[0]["url"]
+    assert hits == []
+    assert calculation is None
+
+
+def test_agent_end_to_end_returns_web_sources_from_search_tool():
+    url = "https://www.pvsyst.com/help/example.html"
+    fake_results = [{
+        "title": "PVsyst official documentation", "url": url,
+        "snippet": "Official documentation excerpt.", "domain": "pvsyst.com",
+    }]
+    engine = DummyEngine()
+    _attach_fake_llm(engine, [
+        _response(SimpleNamespace(
+            content=None,
+            tool_calls=[_tool_call("call_web", "search_web", {"query": "PVsyst PR"})],
+        )),
+        _response(SimpleNamespace(
+            content=json.dumps({
+                "status": "cukup_data", "ringkasan": "Hasil pencarian menemukan dokumentasi yang relevan.",
+                "temuan_dokumen": [], "sumber": [], "sumber_web": [url],
+                "kemungkinan_penyebab": [], "pemeriksaan_lanjutan": [], "keterbatasan": [],
+            }),
+            tool_calls=None,
+        )),
+    ])
+    answer = ToolCallingAgent(engine, web_search_fn=lambda **kwargs: fake_results).ask(
+        "Cari dokumentasi PVsyst tentang PR."
+    )
+    assert answer.tool_calls == ["search_web"]
+    assert len(answer.sumber_web) == 1
+    assert answer.sumber_web[0].url == url
+    assert answer.status == "perlu_verifikasi"

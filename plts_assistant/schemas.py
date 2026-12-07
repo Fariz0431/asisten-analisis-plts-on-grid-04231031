@@ -26,6 +26,15 @@ class SourceReference(BaseModel):
     skor_retrieval: float = Field(ge=0.0, le=1.0)
 
 
+class WebSourceReference(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    title: str = Field(min_length=1)
+    url: str = Field(min_length=8)
+    snippet: str = Field(min_length=1)
+    domain: str = Field(min_length=1)
+    published: str | None = None
+
+
 class AssistantAnswer(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -34,6 +43,7 @@ class AssistantAnswer(BaseModel):
     hasil_perhitungan: dict[str, Any] | None = None
     temuan_dokumen: list[str] = Field(default_factory=list)
     sumber: list[SourceReference] = Field(default_factory=list)
+    sumber_web: list[WebSourceReference] = Field(default_factory=list)
     kemungkinan_penyebab: list[str] = Field(default_factory=list)
     pemeriksaan_lanjutan: list[str] = Field(default_factory=list)
     keterbatasan: list[str] = Field(default_factory=list)
