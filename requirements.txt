@@ -4,5 +4,5 @@ scikit-learn>=1.4,<2
 pydantic>=2.7,<3
 python-dotenv>=1,<2
 pypdf>=4,<7
-openai>=1.40,<3
+openai>=2.0,<3
 ddgs>=9.12,<10

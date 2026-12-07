@@ -94,16 +94,16 @@ Aplikasi dapat dijalankan tanpa LLM. Untuk mengaktifkan generasi jawaban, isi `.
 ```dotenv
 LLM_API_KEY=isi_api_key_di_lingkungan_lokal
 LLM_BASE_URL=
-LLM_MODEL=
+LLM_MODEL=gpt-5.6-terra
 LLM_TIMEOUT_SECONDS=45
 RETRIEVAL_METHOD=hybrid
 ```
 
 - `LLM_API_KEY` wajib diisi untuk mengaktifkan LLM.
-- `LLM_MODEL` harus diisi dengan nama model yang benar-benar tersedia pada provider.
+- `LLM_MODEL` harus sesuai model yang tersedia; untuk OpenAI API, contoh project memakai `gpt-5.6-terra` yang mendukung Chat Completions dan function calling.
 - `LLM_BASE_URL` boleh dikosongkan untuk endpoint default SDK, atau diisi dengan base URL dari provider kompatibel.
 - Jangan pernah mengunggah `.env`, API key, token, atau kredensial ke repository publik.
-- Provider, model, biaya, dan kebijakan retensi data perlu diperiksa sendiri sebelum digunakan.
+- Penggunaan API ditagihkan terpisah dari langganan ChatGPT. Provider, model, biaya, dan kebijakan retensi data perlu diperiksa sebelum digunakan. Jika pengaturan akun atau pembayaran diperlukan, minta bantuan orang tua/wali.
 
 Jika provider tidak dapat diakses, aplikasi akan menampilkan mode retrieval-only dan bukan hasil generasi LLM. Untuk uji provider nyata setelah konfigurasi, jalankan `python scripts/smoke_test_provider.py`. Skrip memeriksa pemanggilan tool kalkulator CUF dan retrieval Knowledge Base tanpa mencetak API key.
 

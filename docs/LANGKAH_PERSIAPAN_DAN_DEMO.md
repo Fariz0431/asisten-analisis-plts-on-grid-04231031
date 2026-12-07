@@ -97,7 +97,7 @@ Untuk menggunakan Tool-Calling Agent dengan provider LLM, lengkapi variabel beri
 ~~~dotenv
 LLM_API_KEY=
 LLM_BASE_URL=
-LLM_MODEL=
+LLM_MODEL=gpt-5.6-terra
 LLM_TIMEOUT_SECONDS=45
 ~~~
 
@@ -180,7 +180,7 @@ Jika gagal:
 
 Apabila provider belum tersedia, lanjutkan demonstrasi retrieval-only dan kalkulator manual. Jelaskan dengan jujur bahwa pemanggilan Agent melalui provider nyata belum tervalidasi.
 
-## 8. Menjalankan aplikasi
+## 9. Menjalankan aplikasi
 
 Dari terminal dengan virtual environment aktif:
 
@@ -203,7 +203,7 @@ Periksa sidebar:
 - Jumlah chunk ditampilkan oleh aplikasi.
 - Status LLM sesuai konfigurasi dan inisialisasi klien.
 
-## 9. Urutan demonstrasi aplikasi
+## 10. Urutan demonstrasi aplikasi
 
 ### Demo 1 — Kalkulasi CUF
 
@@ -277,7 +277,7 @@ Buka tab Tentang Sistem untuk menjelaskan alur:
 
 Jelaskan bahwa metode default adalah Hybrid BM25 + dense LSA + RRF, sedangkan TF-IDF dipertahankan sebagai baseline.
 
-## 12. Batasan yang harus dijelaskan saat presentasi
+## 11. Batasan yang harus dijelaskan saat presentasi
 
 - Sistem merupakan prototype untuk analisis awal, bukan diagnosis gangguan definitif.
 - Sistem belum mengambil data secara langsung dari inverter, logger, atau SCADA.
@@ -288,7 +288,7 @@ Jelaskan bahwa metode default adalah Hybrid BM25 + dense LSA + RRF, sedangkan TF
 - Target-document coverage retrieval tidak sama dengan akurasi jawaban AI.
 - Hasil perhitungan bergantung pada ketepatan nilai, satuan, dan periode input.
 
-## 13. Checklist sebelum presentasi
+## 12. Checklist sebelum presentasi
 
 - [ ] Repository lokal sudah diperbarui dari branch main.
 - [ ] Virtual environment aktif.
@@ -306,7 +306,7 @@ Jelaskan bahwa metode default adalah Hybrid BM25 + dense LSA + RRF, sedangkan TF
 - [ ] Tab Kalkulator, Knowledge Base, dan Tentang Sistem sudah diperiksa.
 - [ ] Penjelasan batasan aplikasi sudah dipahami.
 
-## 14. Menghentikan aplikasi
+## 13. Menghentikan aplikasi
 
 Untuk menghentikan Streamlit, kembali ke terminal yang menjalankan aplikasi dan tekan:
 
