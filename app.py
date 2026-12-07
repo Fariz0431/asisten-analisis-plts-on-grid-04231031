@@ -110,10 +110,30 @@ def main() -> None:
             st.success(f"Klien LLM siap · {settings.llm_model}")
             st.caption("Koneksi dan function calling tetap perlu dibuktikan dengan smoke test provider.")
         elif settings.llm_enabled:
-            st.warning(f"Klien LLM gagal diinisialisasi ({engine.llm_initialization_error}). Retrieval-only tetap tersedia.")
+            st.warning(f"Klien LLM belum siap ({engine.llm_initialization_error}). Periksa konfigurasi provider dan jalankan uji koneksi.")
         else:
-            st.warning("LLM belum dikonfigurasi — Agent berada pada mode retrieval-only.")
-        st.caption("Simpan API key hanya pada .env lokal. Jangan masukkan ke chat atau commit.")
+            st.info("LLM belum dihubungkan. Agent masih dapat memakai Knowledge Base dan kalkulator manual.")
+            with st.expander("Cara mengaktifkan LLM"):
+                st.markdown(
+                    "1. Buka file `.env` di folder project lokal.\n"
+                    "2. Isi `LLM_API_KEY` dengan kunci API dari provider yang Anda gunakan.\n"
+                    "3. Isi `LLM_MODEL=gpt-5.6-terra` untuk konfigurasi OpenAI API.\n"
+                    "4. Simpan file, hentikan Streamlit, lalu jalankan kembali aplikasi."
+                )
+                st.code(
+                    "LLM_API_KEY=isi_kunci_api_di_sini\n"
+                    "LLM_BASE_URL=\n"
+                    "LLM_MODEL=gpt-5.6-terra\n"
+                    "LLM_TIMEOUT_SECONDS=45",
+                    language="dotenv",
+                )
+                st.caption(
+                    "Jangan tempelkan kunci API ke GitHub, chat, screenshot, atau kode. "
+                    "Penggunaan API ditagihkan terpisah dari langganan ChatGPT. "
+                    "Bila perlu mengatur akun atau pembayaran, mintalah bantuan orang tua/wali."
+                )
+                st.markdown("[Panduan aktivasi LLM](docs/PANDUAN_AKTIVASI_LLM.md)")
+        st.caption("Kunci API hanya disimpan pada file .env lokal. Jangan masukkan ke chat atau commit.")
 
     tab_assistant, tab_web, tab_calculator, tab_kb, tab_about = st.tabs(
         ["Asisten & Agent", "Pencarian Web", "Kalkulator PLTS", "Knowledge Base", "Tentang sistem"]

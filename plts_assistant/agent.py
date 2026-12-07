@@ -401,13 +401,17 @@ class ToolCallingAgent:
 
         try:
             for _ in range(self.max_tool_rounds):
-                response = llm_client.client.chat.completions.create(
-                    model=llm_client.model,
-                    temperature=0.1,
-                    tools=AGENT_TOOLS,
-                    tool_choice="auto",
-                    messages=messages,
-                )
+                request_kwargs: dict[str, Any] = {
+                    "model": llm_client.model,
+                    "tools": AGENT_TOOLS,
+                    "tool_choice": "auto",
+                    "messages": messages,
+                }
+                if llm_client.model.startswith("gpt-5.6"):
+                    request_kwargs["reasoning_effort"] = "none"
+                else:
+                    request_kwargs["temperature"] = 0.1
+                response = llm_client.client.chat.completions.create(**request_kwargs)
                 message = response.choices[0].message
                 calls = message.tool_calls or []
 

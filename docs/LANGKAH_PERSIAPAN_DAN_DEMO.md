@@ -109,7 +109,13 @@ Catatan:
 - Jangan menganggap Agent aktif hanya karena API key dan nama model telah diisi. Lakukan smoke test pada langkah 7.
 - Tanpa konfigurasi LLM yang valid, aplikasi tetap dapat digunakan dalam mode retrieval-only dan kalkulator manual.
 
-## 5. Pemeriksaan kode dan unit test
+## 5. Aktivasi LLM provider
+
+Untuk mengaktifkan Agent otomatis, ikuti [Panduan Aktivasi LLM](PANDUAN_AKTIVASI_LLM.md). Ringkasnya, isi `LLM_API_KEY` dan `LLM_MODEL=gpt-5.6-terra` pada file `.env` lokal, biarkan `LLM_BASE_URL` kosong untuk OpenAI API, lalu jalankan `python scripts/smoke_test_provider.py`.
+
+Kunci API tidak boleh diunggah ke GitHub atau dibagikan. Penggunaan API ditagihkan terpisah dari langganan ChatGPT.
+
+## 6. Pemeriksaan kode dan unit test
 
 Jalankan kompilasi modul:
 
@@ -127,7 +133,7 @@ python -m pytest -q
 
 Catat hasil yang ditampilkan. Pada CI repository terakhir, 34 test lulus pada masing-masing Python 3.10, 3.11, dan 3.12. Hasil tersebut adalah bukti CI, bukan pengganti pengujian lokal.
 
-## 6. Menjalankan evaluasi retrieval
+## 7. Menjalankan evaluasi retrieval
 
 Jalankan:
 
@@ -149,7 +155,7 @@ Hasil evaluasi CI yang tercatat:
 
 Hasil ini berlaku pada kumpulan pertanyaan proyek, bukan jaminan kinerja pada semua pertanyaan.
 
-## 7. Menguji provider LLM sungguhan
+## 8. Menguji provider LLM sungguhan
 
 Langkah ini hanya dilakukan setelah konfigurasi provider pada file .env dilengkapi.
 
@@ -271,7 +277,7 @@ Buka tab Tentang Sistem untuk menjelaskan alur:
 
 Jelaskan bahwa metode default adalah Hybrid BM25 + dense LSA + RRF, sedangkan TF-IDF dipertahankan sebagai baseline.
 
-## 10. Batasan yang harus dijelaskan saat presentasi
+## 12. Batasan yang harus dijelaskan saat presentasi
 
 - Sistem merupakan prototype untuk analisis awal, bukan diagnosis gangguan definitif.
 - Sistem belum mengambil data secara langsung dari inverter, logger, atau SCADA.
@@ -282,7 +288,7 @@ Jelaskan bahwa metode default adalah Hybrid BM25 + dense LSA + RRF, sedangkan TF
 - Target-document coverage retrieval tidak sama dengan akurasi jawaban AI.
 - Hasil perhitungan bergantung pada ketepatan nilai, satuan, dan periode input.
 
-## 11. Checklist sebelum presentasi
+## 13. Checklist sebelum presentasi
 
 - [ ] Repository lokal sudah diperbarui dari branch main.
 - [ ] Virtual environment aktif.
@@ -300,7 +306,7 @@ Jelaskan bahwa metode default adalah Hybrid BM25 + dense LSA + RRF, sedangkan TF
 - [ ] Tab Kalkulator, Knowledge Base, dan Tentang Sistem sudah diperiksa.
 - [ ] Penjelasan batasan aplikasi sudah dipahami.
 
-## 12. Menghentikan aplikasi
+## 14. Menghentikan aplikasi
 
 Untuk menghentikan Streamlit, kembali ke terminal yang menjalankan aplikasi dan tekan:
 

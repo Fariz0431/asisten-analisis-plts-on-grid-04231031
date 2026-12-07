@@ -49,6 +49,7 @@ Petunjuk lengkap untuk memperbarui repository, menyiapkan VS Code/Python, mengat
 
 - [Langkah Persiapan dan Demonstrasi Project](docs/LANGKAH_PERSIAPAN_DAN_DEMO.md)
 - [Panduan Pencarian Web](docs/PANDUAN_PENCARIAN_WEB.md)
+- [Panduan Aktivasi LLM](docs/PANDUAN_AKTIVASI_LLM.md)
 
 ## Persyaratan
 
@@ -134,6 +135,10 @@ Evaluasi 20 pertanyaan menghasilkan CSV dan JSON di `outputs/`. Skrip ini juga d
 Tab **Pencarian Web** dapat digunakan tanpa LLM untuk mencari informasi PLTS dari internet. Implementasi memakai pustaka DDGS (metasearch), dengan region `id-id`, SafeSearch moderat, dan maksimum lima hasil per pencarian. Tidak diperlukan API key mesin pencari untuk konfigurasi dasar.
 
 Hasil hanya berupa metadata halaman dan cuplikan dari mesin pencari, bukan ekstraksi atau pemeriksaan isi penuh halaman. Periksa halaman asli, tanggal, penulis, dokumen pendukung, dan kredibilitas domain sebelum menggunakan klaim sebagai rujukan akademik. Ketersediaan hasil bergantung pada koneksi dan layanan mesin pencari; pencarian dapat terkena pembatasan atau gagal sementara.
+
+## Aktivasi LLM
+
+LLM diaktifkan melalui file `.env` lokal. Template `.env.example` menyediakan `gpt-5.6-terra` sebagai contoh model OpenAI API untuk Chat Completions + function calling; `LLM_API_KEY` tetap harus diisi sendiri. Kunci API tidak boleh di-commit. API mempunyai sistem penagihan yang terpisah dari langganan ChatGPT. Lihat [Panduan Aktivasi LLM](docs/PANDUAN_AKTIVASI_LLM.md).
 
 ## Tool-Calling Agent
 
