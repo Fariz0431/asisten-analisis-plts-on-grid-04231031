@@ -238,7 +238,6 @@ class ToolCallingAgent:
                 for hit in hits
             ],
             sumber=sources,
-            sumber_web=web_sources,
             pemeriksaan_lanjutan=[
                 "Periksa konfigurasi LLM_API_KEY, LLM_MODEL, dan dukungan function calling provider.",
                 "Untuk perhitungan manual, gunakan tab Kalkulator PLTS.",
@@ -340,6 +339,7 @@ class ToolCallingAgent:
             hasil_perhitungan=calculation_output,
             temuan_dokumen=[str(item) for item in raw.get("temuan_dokumen", [])] if isinstance(raw.get("temuan_dokumen", []), list) else [str(raw.get("temuan_dokumen"))],
             sumber=sources,
+            sumber_web=web_sources,
             kemungkinan_penyebab=[str(item) for item in raw.get("kemungkinan_penyebab", [])] if isinstance(raw.get("kemungkinan_penyebab", []), list) else [str(raw.get("kemungkinan_penyebab"))],
             pemeriksaan_lanjutan=[str(item) for item in raw.get("pemeriksaan_lanjutan", [])] if isinstance(raw.get("pemeriksaan_lanjutan", []), list) else [str(raw.get("pemeriksaan_lanjutan"))],
             keterbatasan=limitations,
