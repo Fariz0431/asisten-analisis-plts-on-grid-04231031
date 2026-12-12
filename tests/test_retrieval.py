@@ -34,10 +34,15 @@ def test_tfidf_rejects_empty_query():
         raise AssertionError("Query kosong seharusnya ditolak.")
 
 
-def test_unknown_equipment_identifier_is_not_matched_to_generic_text():
+def test_unknown_alarm_code_rejected_when_guard_enabled_but_matched_when_disabled():
     chunks = [
-        _chunk("D2-C001", "D2", "Reliability and predictive maintenance of grid-connected solar systems."),
+        _chunk(
+            "D2-C001",
+            "D2",
+            "Gangguan inverter dan keandalan sistem PLTS grid-connected.",
+        ),
     ]
     retriever = TfidfRetriever(chunks)
-    results = retriever.search("Apa arti kode alarm A999 pada inverter?", top_k=4, threshold=0.0)
-    assert results == []
+    query = "Apa arti kode alarm E031 pada inverter Huawei SUN2000?"
+    assert retriever.search(query, top_k=4, threshold=0.05, enforce_identifier_guard=True) == []
+    assert len(retriever.search(query, top_k=4, threshold=0.05, enforce_identifier_guard=False)) == 1

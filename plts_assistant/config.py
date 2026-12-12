@@ -1,4 +1,5 @@
-"""Pembacaan konfigurasi aplikasi dari environment variable."""
+"""Konfigurasi parameter aplikasi, chunking, retrieval, dan koneksi model."""
+
 from __future__ import annotations
 
 import os
@@ -18,9 +19,9 @@ def _as_int(name: str, default: int, minimum: int = 1) -> int:
     try:
         value = int(raw)
     except ValueError as exc:
-        raise ValueError(f"Environment variable {name} harus berupa bilangan bulat.") from exc
+        raise ValueError(f"Variabel {name} harus berupa bilangan bulat.") from exc
     if value < minimum:
-        raise ValueError(f"Environment variable {name} minimal {minimum}.")
+        raise ValueError(f"Variabel {name} minimal bernilai {minimum}.")
     return value
 
 
@@ -31,9 +32,9 @@ def _as_float(name: str, default: float, minimum: float = 0.0) -> float:
     try:
         value = float(raw)
     except ValueError as exc:
-        raise ValueError(f"Environment variable {name} harus berupa angka.") from exc
+        raise ValueError(f"Variabel {name} harus berupa angka.") from exc
     if value < minimum:
-        raise ValueError(f"Environment variable {name} minimal {minimum}.")
+        raise ValueError(f"Variabel {name} minimal bernilai {minimum}.")
     return value
 
 
@@ -53,11 +54,11 @@ class Settings:
 
     def __post_init__(self) -> None:
         if not 0.0 <= self.retrieval_threshold <= 1.0:
-            raise ValueError("RETRIEVAL_THRESHOLD harus berada pada rentang 0 sampai 1.")
+            raise ValueError("RETRIEVAL_THRESHOLD harus berada di antara 0 dan 1.")
         if self.chunk_overlap >= self.chunk_size:
             raise ValueError("CHUNK_OVERLAP harus lebih kecil daripada CHUNK_SIZE.")
         if self.retrieval_method not in {"tfidf", "hybrid"}:
-            raise ValueError("RETRIEVAL_METHOD hanya boleh bernilai 'tfidf' atau 'hybrid'.")
+            raise ValueError("RETRIEVAL_METHOD hanya menerima 'tfidf' atau 'hybrid'.")
 
     @property
     def llm_enabled(self) -> bool:

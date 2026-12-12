@@ -36,14 +36,14 @@ jobs:
       - name: Run unit and integration tests
         run: python -m pytest -q
 
-      - name: Compare TF-IDF and Hybrid retrieval on 20 questions
-        run: python scripts/run_evaluasi_minggu_09.py
+      - name: Run retrieval evaluation (before vs after mitigation)
+        run: python scripts/run_retrieval_evaluation.py
 
-      - name: Upload retrieval evaluation
+      - name: Upload retrieval evaluation artifacts
         uses: actions/upload-artifact@v4
         with:
           name: retrieval-evaluation-python-${{ matrix.python-version }}
           path: |
-            outputs/retrieval_evaluation_minggu_09.csv
-            outputs/retrieval_evaluation_minggu_09.json
+            outputs/retrieval_evaluation.csv
+            outputs/retrieval_evaluation.json
           if-no-files-found: error

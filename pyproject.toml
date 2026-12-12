@@ -1,10 +1,11 @@
 [project]
 name = "asisten-analisis-plts-on-grid"
-version = "0.1.0"
-description = "Prototipe asisten analisis awal kinerja dan gangguan PLTS On-Grid berbasis RAG"
+version = "1.0.0"
+description = "Sistem asisten analisis kinerja dan gangguan PLTS On-Grid berbasis RAG dan kalkulator Python"
 requires-python = ">=3.10"
 
 [tool.pytest.ini_options]
+pythonpath = ["."]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 addopts = "-ra"

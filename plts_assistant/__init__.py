@@ -1,3 +1,3 @@
-"""Asisten analisis awal kinerja dan gangguan PLTS On-Grid."""
+"""Paket inti Asisten Analisis Kinerja dan Gangguan PLTS On-Grid."""
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"

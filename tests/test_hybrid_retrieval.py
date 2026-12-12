@@ -2,7 +2,7 @@ from plts_assistant.documents import Chunk
 from plts_assistant.hybrid_retrieval import HybridRetriever
 
 
-def _chunk(chunk_id, text):
+def _chunk(chunk_id: str, text: str) -> Chunk:
     return Chunk(
         chunk_id=chunk_id,
         doc_id=chunk_id.split("-")[0],
@@ -25,15 +25,17 @@ def test_hybrid_returns_ranked_results_with_normalized_scores():
     assert results
     assert results[0].chunk.doc_id == "D1"
     assert all(0.0 <= result.score <= 1.0 for result in results)
-    assert retriever.dense_backend.startswith("LSA") or "fallback" in retriever.dense_backend
+    assert "LSA" in retriever.dense_backend or "TF-IDF" in retriever.dense_backend
 
 
 def test_hybrid_filters_unknown_equipment_identifier():
-    retriever = HybridRetriever([
-        _chunk("D1-C001", "General inverter fault and photovoltaic maintenance notes."),
-        _chunk("D2-C001", "Grid connected solar performance ratio documentation."),
-    ])
-    assert retriever.search("Apa arti alarm A999 pada inverter?", threshold=0.0) == []
+    retriever = HybridRetriever(
+        [
+            _chunk("D1-C001", "General inverter fault and photovoltaic maintenance notes."),
+            _chunk("D2-C001", "Grid connected solar performance ratio documentation."),
+        ]
+    )
+    assert retriever.search("Apa arti alarm E031 pada inverter?", threshold=0.0) == []
 
 
 def test_hybrid_rejects_invalid_threshold_and_empty_query():

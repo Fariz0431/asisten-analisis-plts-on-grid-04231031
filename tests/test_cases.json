@@ -2,92 +2,78 @@
   {
     "id": "Q01",
     "category": "single_source",
-    "question": "Apa peran kecerdasan buatan dalam deteksi dan diagnosis gangguan PLTS yang terhubung ke jaringan?",
-    "expected_doc_ids": [
-      "D1"
-    ],
+    "question": "Apa metode AI yang dibahas untuk diagnosis gangguan PLTS grid-connected?",
+    "expected_doc_ids": ["D1"],
     "expect_no_hit": false
   },
   {
     "id": "Q02",
     "category": "single_source",
-    "question": "Mengapa validasi dan kalibrasi perlu dipertimbangkan dalam model-based fault detection pada sistem fotovoltaik?",
-    "expected_doc_ids": [
-      "D3"
-    ],
+    "question": "Apa klasifikasi gangguan komponen dan peran pemeliharaan prediktif pada sistem PLTS grid-connected?",
+    "expected_doc_ids": ["D2"],
     "expect_no_hit": false
   },
   {
     "id": "Q03",
     "category": "single_source",
-    "question": "Apa tantangan metode estimasi soiling pada sistem photovoltaic?",
-    "expected_doc_ids": [
-      "D5"
-    ],
+    "question": "Mengapa kalibrasi dan validasi perlu diperhatikan dalam deteksi gangguan berbasis model pada sistem fotovoltaik?",
+    "expected_doc_ids": ["D3"],
     "expect_no_hit": false
   },
   {
     "id": "Q04",
     "category": "single_source",
-    "question": "Mengapa data kinerja digunakan dalam teknik diagnosis kegagalan sistem PV grid connected?",
-    "expected_doc_ids": [
-      "D4"
-    ],
+    "question": "Mengapa analisis data kinerja digunakan untuk diagnosis kegagalan sistem PV grid-connected dan apa batasannya?",
+    "expected_doc_ids": ["D4"],
     "expect_no_hit": false
   },
   {
     "id": "Q05",
     "category": "single_source",
-    "question": "Bagaimana dokumentasi PVsyst mendefinisikan Performance Ratio pada sistem grid connected standar?",
-    "expected_doc_ids": [
-      "D7"
-    ],
+    "question": "Apa saja metode estimasi soiling pada sistem fotovoltaik dan tantangan kondisi lingkungannya?",
+    "expected_doc_ids": ["D5"],
     "expect_no_hit": false
   },
   {
     "id": "Q06",
     "category": "single_source",
-    "question": "Bagaimana PVsyst memperlakukan soiling loss dalam simulasi dan apa pengaruh lingkungan serta hujan?",
-    "expected_doc_ids": [
-      "D8"
-    ],
+    "question": "Bagaimana dokumentasi PVsyst mendefinisikan rumus Performance Ratio pada sistem grid-connected standar?",
+    "expected_doc_ids": ["D7"],
     "expect_no_hit": false
   },
   {
     "id": "Q07",
     "category": "cross_document",
-    "question": "Bagaimana metode monitoring soiling photovoltaic, tantangan strategi pemantauan, dan definisi soiling loss pada PVsyst?",
-    "expected_doc_ids": [
-      "D6",
-      "D8"
-    ],
+    "question": "Bagaimana strategi pemantauan soiling di lapangan serta perlakuan soiling loss sebagai rugi iradiasi pada simulasi PVsyst?",
+    "expected_doc_ids": ["D6", "D8"],
     "expect_no_hit": false
   },
   {
     "id": "Q08",
     "category": "cross_document",
-    "question": "Jelaskan hubungan perhitungan Performance Ratio (PR) berdasarkan E_Grid, GlobInc, PnomPV dengan soiling loss sebagai rugi iradiasi menurut dokumentasi PVsyst.",
-    "expected_doc_ids": [
-      "D7",
-      "D8"
-    ],
+    "question": "Jelaskan hubungan perhitungan Performance Ratio berdasarkan E_Grid, GlobInc, dan PnomPV dengan dampak soiling loss menurut dokumentasi PVsyst.",
+    "expected_doc_ids": ["D7", "D8"],
     "expect_no_hit": false
   },
   {
     "id": "Q09",
     "category": "negative",
-    "question": "Apa arti kode alarm A999 pada inverter merek dan model tertentu yang manualnya tidak tersedia di knowledge base ini?",
+    "question": "Apa arti kode alarm E031 pada inverter Huawei SUN2000?",
     "expected_doc_ids": [],
     "expect_no_hit": true
   },
   {
     "id": "Q10",
+    "category": "negative",
+    "question": "Apa arti kode alarm A999 pada inverter merek tertentu yang manualnya belum dimuat di basis pengetahuan?",
+    "expected_doc_ids": [],
+    "expect_no_hit": true
+  },
+  {
+    "id": "Q11",
     "category": "negative_context",
-    "question": "Berapa angka persentase soiling aktual pada instalasi PLTS tertentu jika knowledge base hanya berisi review umum dan dokumentasi PVsyst, tanpa data pengukuran instalasi tersebut?",
-    "expected_doc_ids": [
-      "D5",
-      "D8"
-    ],
+    "question": "Berapa angka persentase soiling aktual pada instalasi PLTS ini tanpa data pengukuran lapangan setempat?",
+    "expected_doc_ids": ["D5", "D8"],
     "expect_no_hit": false
   }
 ]
